@@ -1,0 +1,22 @@
+[package]
+name = "padlume-pc"
+version = "0.1.0"
+edition = "2021"
+description = "PADLUME PC Control Panel Backend & System Tray"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["ws"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tower-http = { version = "0.5", features = ["fs", "cors"] }
+tray-icon = "0.19"
+tao = "0.30"
+open = "5"
+local-ip-address = "0.6"
+sysinfo = "0.32"
+enigo = "0.2"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Memory",
+] }

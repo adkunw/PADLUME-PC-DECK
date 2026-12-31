@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PADLUME — PC Control Panel Configurator</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-grid" aria-hidden="true">
+        <span class="tile t1"></span>
+        <span class="tile t2"></span>
+        <span class="tile t3"></span>
+        <span class="tile t4"></span>
+      </div>
+      <div>
+        <h1>PADLUME</h1>
+        <span class="tagline">PC CONTROL PANEL</span>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-pill" id="lanInfo">LAN: Loading...</div>
+      <div class="status-pill" id="clientInfo">Clients: 0</div>
+      <button class="btn btn-secondary" id="btnAdbReverse">USB (ADB Reverse)</button>
+      <button class="btn btn-primary" id="btnSaveSync">Save &amp; Sync</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <h2>Add Widget</h2>
+      <div class="widget-palette">
+        <button class="palette-btn" data-type="shortcut_app">Launch App</button>
+        <button class="palette-btn" data-type="hotkey">Global Hotkey</button>
+        <button class="palette-btn" data-type="audio_switch">Audio Switcher</button>
+        <button class="palette-btn" data-type="sensor_cpu_usage">CPU Usage (%)</button>
+        <button class="palette-btn" data-type="sensor_cpu_temp">CPU Temp (°C)</button>
+        <button class="palette-btn" data-type="sensor_drive_rw">Drive R/W (MB/s)</button>
+        <button class="palette-btn" data-type="clock">Clock &amp; Date</button>
+        <button class="palette-btn" data-type="timer">Stopwatch / Timer</button>
+      </div>
+
+      <div class="inspector" id="inspector">
+        <h2>Widget Inspector</h2>
+        <p class="hint" id="inspectorHint">Click a widget on the grid to edit its properties.</p>
+        <form id="inspectorForm" class="hidden">
+          <label>
+            Label
+            <input type="text" id="propLabel" placeholder="e.g. OBS Studio" />
+          </label>
+          <label>
+            Type
+            <input type="text" id="propType" disabled />
+          </label>
+          <label>
+            Accent Color
+            <select id="propAccent">
+              <option value="#03F1D8">Electric Turquoise (#03F1D8)</option>
+              <option value="#0C85FC">Electric Blue (#0C85FC)</option>
+              <option value="#451DEC">Vivid Purple (#451DEC)</option>
+            </select>
+          </label>
+          <label id="wrapPath" class="hidden">
+            App Path / Command
+            <input type="text" id="propPath" placeholder="C:\Program Files\...\app.exe" />
+          </label>
+          <label id="wrapKeys" class="hidden">
+            Hotkey Combination
+            <input type="text" id="propKeys" placeholder="Ctrl+Shift+M" />
+          </label>
+          <label id="wrapAudio" class="hidden">
+            Audio Device Name
+            <input type="text" id="propAudio" placeholder="Speakers (Realtek Audio)" />
+          </label>
+          <div class="inspector-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeleteWidget">Delete</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <section class="canvas-area">
+      <div class="canvas-header">
+        <span>Deck Layout (6 × 4 Grid) — Drag to move, drag corner to resize</span>
+        <span id="toast" class="toast"></span>
+      </div>
+      <div class="grid-wrapper">
+        <div class="grid-stack" id="deckGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

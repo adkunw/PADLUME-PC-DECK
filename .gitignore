@@ -1,0 +1,15 @@
+# Rust
+padlume-pc/target/
+padlume-pc/layout.json
+
+# Android
+padlume-android/.gradle/
+padlume-android/.idea/
+padlume-android/local.properties
+padlume-android/**/build/
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db
