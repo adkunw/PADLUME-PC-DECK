@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-extra.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -41,9 +42,21 @@
         <button class="palette-btn" data-type="shortcut_app">Launch App</button>
         <button class="palette-btn" data-type="hotkey">Global Hotkey</button>
         <button class="palette-btn" data-type="audio_switch">Audio Switcher</button>
+        <button class="palette-btn" data-type="audio_mute">Audio Mute</button>
+        <button class="palette-btn" data-type="volume_slider">Volume Slider</button>
+        <button class="palette-btn" data-type="media_play_pause">Media Play/Pause</button>
+        <button class="palette-btn" data-type="media_next">Media Next</button>
+        <button class="palette-btn" data-type="media_prev">Media Prev</button>
+        <button class="palette-btn" data-type="power_lock">Lock PC</button>
+        <button class="palette-btn" data-type="snippet">Quick Snippet</button>
         <button class="palette-btn" data-type="sensor_cpu_usage">CPU Usage (%)</button>
         <button class="palette-btn" data-type="sensor_cpu_temp">CPU Temp (°C)</button>
+        <button class="palette-btn" data-type="sensor_cpu_clock">CPU Clock (MHz)</button>
+        <button class="palette-btn" data-type="sensor_ram">RAM Usage</button>
+        <button class="palette-btn" data-type="sensor_gpu_temp">GPU Temp (°C)</button>
+        <button class="palette-btn" data-type="sensor_gpu_usage">GPU Usage (%)</button>
         <button class="palette-btn" data-type="sensor_drive_rw">Drive R/W (MB/s)</button>
+        <button class="palette-btn" data-type="sensor_net">Network (MB/s)</button>
         <button class="palette-btn" data-type="clock">Clock &amp; Date</button>
         <button class="palette-btn" data-type="timer">Stopwatch / Timer</button>
       </div>
@@ -68,6 +81,31 @@
               <option value="#451DEC">Vivid Purple (#451DEC)</option>
             </select>
           </label>
+          <label>
+            Font Size
+            <select id="propFontSize">
+              <option value="14">Small (14px)</option>
+              <option value="18">Normal (18px)</option>
+              <option value="22" selected>Medium (22px)</option>
+              <option value="28">Large (28px)</option>
+              <option value="34">XL (34px)</option>
+            </select>
+          </label>
+          <label id="wrapDisplayMode" class="hidden">
+            Display Mode
+            <select id="propDisplayMode">
+              <option value="value">Text / Number</option>
+              <option value="graph">Sparkline Graph</option>
+            </select>
+          </label>
+          <label id="wrapClockMode" class="hidden">
+            Clock Format
+            <select id="propClockMode">
+              <option value="clock_date">Clock &amp; Date</option>
+              <option value="clock_only">Clock Only</option>
+              <option value="date_only">Date Only</option>
+            </select>
+          </label>
           <label id="wrapPath" class="hidden">
             App Path / Command
             <input type="text" id="propPath" placeholder="C:\Program Files\...\app.exe" />
@@ -77,8 +115,16 @@
             <input type="text" id="propKeys" placeholder="Ctrl+Shift+M" />
           </label>
           <label id="wrapAudio" class="hidden">
-            Audio Device Name
-            <input type="text" id="propAudio" placeholder="Speakers (Realtek Audio)" />
+            Audio Output Device
+            <select id="propAudio"></select>
+          </label>
+          <label id="wrapDrive" class="hidden">
+            Target Drive
+            <select id="propDrive"></select>
+          </label>
+          <label id="wrapSnippet" class="hidden">
+            Snippet Text
+            <input type="text" id="propSnippet" placeholder="Text to type..." />
           </label>
           <div class="inspector-actions">
             <button type="submit" class="btn btn-primary btn-sm">Apply</button>

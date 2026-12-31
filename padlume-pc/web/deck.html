@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PADLUME Deck</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #101B2D;
+      color: #F4F7FB;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    .deck-container {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+    }
+    .widget-card {
+      background: #192940;
+      border: 1px solid #2B3C54;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    .widget-card:active {
+      transform: scale(0.96);
+      border-color: #03F1D8;
+    }
+    .widget-label {
+      font-size: 11px;
+      color: #9BAFC5;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .widget-value {
+      font-family: monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #03F1D8;
+    }
+    .hud {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      z-index: 10;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #9BAFC5;
+    }
+    .status-dot.online { background: #03F1D8; }
+    .fs-btn {
+      background: rgba(25, 41, 64, 0.85);
+      color: #9BAFC5;
+      border: 1px solid #2B3C54;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-container" id="deck"></div>
+
+  <div class="hud">
+    <span class="status-dot" id="statusDot" title="WebSocket Status"></span>
+    <button class="fs-btn" id="btnFs">Fullscreen</button>
+  </div>
+
+  <script>
+    const deckEl = document.getElementById('deck');
+    const statusDot = document.getElementById('statusDot');
+    let ws = null;
+    const sensorEls = new Map();
+    const graphHistory = new Map();
+    const volumeSliders = [];
+    const clockEls = [];
+
+    function getTimeStr(mode = 'clock_date') {
+      const d = new Date();
+      const time = d.toTimeString().slice(0, 5);
+      const date = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      if (mode === 'clock_only') return time;
+      if (mode === 'date_only') return date;
+      return `${time}\n${date}`;
+    }
+
+    function renderLayout(layout) {
+      deckEl.innerHTML = '';
+      sensorEls.clear();
+      clockEls.length = 0;
+
+      const cols = layout.grid?.columns || 6;
+      const rows = layout.grid?.rows || 4;
+      deckEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      deckEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+      (layout.widgets || []).forEach((w) => {
+        const card = document.createElement('div');
+        card.className = 'widget-card';
+        card.style.gridColumn = `${w.x + 1} / span ${w.w}`;
+        card.style.gridRow = `${w.y + 1} / span ${w.h}`;
+
+        const label = w.config?.label || w.type;
+        const accent = w.config?.accent || '#03F1D8';
+        const fontSize = w.config?.font_size || 20;
+        const displayMode = w.config?.display_mode || 'value';
+
+        const lblEl = document.createElement('div');
+        lblEl.className = 'widget-label';
+        lblEl.textContent = label;
+
+        const valEl = document.createElement('div');
+        valEl.className = 'widget-value';
+        valEl.style.color = accent;
+        valEl.style.fontSize = `${fontSize}px`;
+
+        if (w.type === 'clock') {
+          const clockMode = w.config?.clock_mode || 'clock_date';
+          valEl.textContent = getTimeStr(clockMode);
+          clockEls.push({ el: valEl, mode: clockMode });
+        } else if (w.type === 'volume_slider') {
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.min = '0';
+          slider.max = '100';
+          slider.value = '50';
+          slider.style.width = '90%';
+          slider.style.accentColor = accent;
+          slider.addEventListener('input', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'set_volume', value: Number(slider.value) }));
+            }
+          });
+          volumeSliders.push(slider);
+          valEl.textContent = '';
+          valEl.appendChild(slider);
+        } else if (w.type.startsWith('sensor_')) {
+          if (displayMode === 'graph') {
+            valEl.style.fontSize = `${Math.max(12, fontSize - 6)}px`;
+            valEl.textContent = '--';
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 48;
+            canvas.style.width = '100%';
+            canvas.style.height = '44px';
+            canvas.style.marginTop = '4px';
+            sensorEls.set(`${w.type}_${w.id}`, { valEl, canvas, accent });
+            card.appendChild(lblEl);
+            card.appendChild(valEl);
+            card.appendChild(canvas);
+          } else {
+            valEl.textContent = '--';
+            sensorEls.set(`${w.type}_${w.id}`, { valEl, canvas: null, accent });
+          }
+        } else {
+          const iconMap = {
+            shortcut_app: '🚀',
+            hotkey: '⌨',
+            audio_switch: '🔊',
+            audio_mute: '🔇',
+            media_play_pause: '⏯',
+            media_next: '⏭',
+            media_prev: '⏮',
+            power_lock: '🔒',
+            power_sleep: '🌙',
+            snippet: '📋',
+            timer: '⏱',
+          };
+          valEl.textContent = iconMap[w.type] || '▶';
+        }
+
+        if (!card.contains(lblEl)) {
+          card.appendChild(lblEl);
+          card.appendChild(valEl);
+        }
+
+        card.addEventListener('click', () => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'action', widget_id: w.id }));
+          }
+        });
+
+        deckEl.appendChild(card);
+      });
+    }
+
+    function drawSparkline(canvas, values, accent) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (values.length < 2) return;
+
+      const max = Math.max(100, ...values);
+      const step = w / (values.length - 1);
+
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = i * step;
+        const y = h - (v / max) * (h - 6) - 3;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = accent + '28';
+      ctx.fill();
+    }
+
+    function updateTelemetry(data) {
+      if (data.master_volume != null) {
+        volumeSliders.forEach((s) => {
+          if (document.activeElement !== s) s.value = String(data.master_volume);
+        });
+      }
+      sensorEls.forEach((entry, key) => {
+        const { valEl, canvas, accent } = entry;
+        let numVal = null;
+        if (key.startsWith('sensor_cpu_usage_')) {
+          numVal = data.cpu_usage ?? 0;
+          valEl.textContent = `${numVal}%`;
+        } else if (key.startsWith('sensor_cpu_temp_')) {
+          numVal = data.cpu_temp;
+          valEl.textContent = numVal != null ? `${numVal}°C` : 'N/A';
+        } else if (key.startsWith('sensor_cpu_clock_')) {
+          numVal = data.cpu_clock_mhz ?? 0;
+          valEl.textContent = `${numVal} MHz`;
+        } else if (key.startsWith('sensor_ram_')) {
+          numVal = data.ram_usage_pct ?? 0;
+          valEl.textContent = `${data.ram_used_gb ?? 0}/${data.ram_total_gb ?? 0} GB (${numVal}%)`;
+        } else if (key.startsWith('sensor_gpu_temp_')) {
+          numVal = data.gpu_temp;
+          valEl.textContent = numVal != null ? `${numVal}°C` : 'N/A';
+        } else if (key.startsWith('sensor_gpu_usage_')) {
+          numVal = data.gpu_usage;
+          valEl.textContent = numVal != null ? `${numVal}%` : 'N/A';
+        } else if (key.startsWith('sensor_drive_rw_')) {
+          numVal = (data.disk_read_mb ?? 0) + (data.disk_write_mb ?? 0);
+          valEl.textContent = `R:${data.disk_read_mb ?? 0} W:${data.disk_write_mb ?? 0}`;
+        } else if (key.startsWith('sensor_net_')) {
+          numVal = (data.net_down_mb ?? 0) + (data.net_up_mb ?? 0);
+          valEl.textContent = `↓${data.net_down_mb ?? 0} ↑${data.net_up_mb ?? 0}`;
+        }
+
+        if (canvas && numVal != null) {
+          const hist = graphHistory.get(key) || [];
+          hist.push(Number(numVal));
+          if (hist.length > 30) hist.shift();
+          graphHistory.set(key, hist);
+          drawSparkline(canvas, hist, accent);
+        }
+      });
+    }
+
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+
+      ws.onopen = () => statusDot.classList.add('online');
+      ws.onclose = () => {
+        statusDot.classList.remove('online');
+        setTimeout(connect, 3000);
+      };
+      ws.onerror = () => ws.close();
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'layout_update') renderLayout(msg.payload);
+          if (msg.type === 'telemetry') updateTelemetry(msg);
+        } catch (e) {}
+      };
+    }
+
+    setInterval(() => {
+      clockEls.forEach((item) => (item.el.textContent = getTimeStr(item.mode)));
+    }, 10000);
+
+    document.getElementById('btnFs').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    connect();
+  </script>
+</body>
+</html>

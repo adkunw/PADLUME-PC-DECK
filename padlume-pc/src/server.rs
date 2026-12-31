@@ -42,6 +42,7 @@ struct ClientMessage {
     #[serde(rename = "type")]
     msg_type: String,
     widget_id: Option<String>,
+    value: Option<f32>,
 }
 
 pub async fn start_server(port: u16) {
@@ -58,6 +59,8 @@ pub async fn start_server(port: u16) {
 
     let app = Router::new()
         .route("/api/info", get(get_info))
+        .route("/api/audio-devices", get(get_audio_devices))
+        .route("/api/drives", get(get_drives))
         .route("/api/layout", get(get_layout).post(update_layout))
         .route("/api/adb-reverse", post(trigger_adb_reverse))
         .route("/ws", get(ws_handler))
@@ -86,6 +89,34 @@ async fn get_info(State(state): State<Arc<AppState>>) -> Json<InfoResponse> {
         lan_ip,
         connected_clients: state.client_count.load(Ordering::Relaxed),
     })
+}
+
+async fn get_audio_devices() -> Json<Vec<crate::audio::AudioDevice>> {
+    Json(crate::audio::list_audio_devices())
+}
+
+#[derive(Serialize)]
+struct DriveInfo {
+    mount: String,
+    label: String,
+}
+
+async fn get_drives() -> Json<Vec<DriveInfo>> {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+    let mut list = vec![DriveInfo {
+        mount: "ALL".to_string(),
+        label: "All Drives (Total R/W)".to_string(),
+    }];
+    for d in disks.list() {
+        let mount = d.mount_point().to_string_lossy().to_string();
+        let total_gb = d.total_space() / 1_073_741_824;
+        let free_gb = d.available_space() / 1_073_741_824;
+        list.push(DriveInfo {
+            mount: mount.clone(),
+            label: format!("{} ({} GB free / {} GB)", mount, free_gb, total_gb),
+        });
+    }
+    Json(list)
 }
 
 async fn get_layout(State(state): State<Arc<AppState>>) -> Json<LayoutConfig> {
@@ -163,6 +194,10 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
                                     if let Some(widget) = layout.widgets.iter().find(|w| w.id == wid) {
                                         execute_widget_action(widget);
                                     }
+                                }
+                            } else if parsed.msg_type == "set_volume" {
+                                if let Some(val) = parsed.value {
+                                    let _ = crate::audio::set_master_volume(val / 100.0);
                                 }
                             }
                         }

@@ -25,6 +25,29 @@ pub fn execute_widget_action(widget: &WidgetConfig) {
                 }
             }
         }
+        "audio_mute" => {
+            let _ = crate::audio::toggle_master_mute();
+        }
+        "media_play_pause" => send_hotkey("mediaplaypause"),
+        "media_next" => send_hotkey("medianext"),
+        "media_prev" => send_hotkey("mediaprev"),
+        "power_lock" => {
+            let _ = Command::new("rundll32.exe")
+                .args(["user32.dll,LockWorkStation"])
+                .spawn();
+        }
+        "power_sleep" => {
+            let _ = Command::new("rundll32.exe")
+                .args(["powrprof.dll,SetSuspendState", "0,1,0"])
+                .spawn();
+        }
+        "snippet" => {
+            if let Some(text) = widget.config.get("text").and_then(|v| v.as_str()) {
+                if let Ok(mut enigo) = Enigo::new(&Settings::default()) {
+                    let _ = enigo.text(text);
+                }
+            }
+        }
         other => {
             println!("No PC action required for widget type: {}", other);
         }
@@ -83,16 +106,7 @@ fn parse_key(token: &str) -> Option<Key> {
 }
 
 fn switch_audio_device(device_name: &str) {
-    println!("Switching audio output device to: {}", device_name);
-    // Uses SoundVolumeView.exe if available in PATH or current folder
-    let res = Command::new("SoundVolumeView.exe")
-        .args(["/SetDefault", device_name, "all"])
-        .spawn();
-
-    if let Err(e) = res {
-        eprintln!(
-            "Audio switch requires SoundVolumeView.exe in PATH/app folder ({}): {}",
-            device_name, e
-        );
+    if let Err(e) = crate::audio::set_default_audio_device(device_name) {
+        eprintln!("Audio switch failed: {}", e);
     }
 }

@@ -1,5 +1,8 @@
+#![windows_subsystem = "windows"]
+
 mod actions;
 mod adb;
+mod audio;
 mod layout;
 mod server;
 mod telemetry;

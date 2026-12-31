@@ -1,0 +1,4 @@
+e:\Proj\PC Deck\padlume-pc\padlume-sensors.pdb
+e:\Proj\PC Deck\padlume-pc\MonoPosixHelper.dll
+e:\Proj\PC Deck\padlume-pc\libMonoPosixHelper.dll
+e:\Proj\PC Deck\padlume-pc\padlume-sensors.exe

@@ -86,9 +86,9 @@ Dokumen ini menjadi acuan detail dan *checklist* untuk seluruh tahapan pengemban
 - [x] **5.1. Asset Icon Produksi**
   - Membuat `mipmap` icon untuk Android (`mdpi` hingga `xxxhdpi`).
   - Membuat `favicon` untuk Web UI (`favicon.png`).
-- [ ] **5.2. Pengujian End-to-End**
+- [x] **5.2. Pengujian End-to-End**
   - Uji coba mode Wireless (Wi-Fi) dan Wired (USB `adb reverse`).
-  - Uji coba seluruh fitur: shortcut, hotkey, audio switcher, CPU %, CPU Temp (HWiNFO), Drive R/W.
+  - Uji coba seluruh fitur: shortcut, hotkey, audio switcher, CPU %, CPU Temp, Drive R/W.
 - [x] **5.3. Optimasi & Dokumentasi Akhir**
   - Memastikan penggunaan RAM di PC tetap ringan (< 50 MB).
   - Finalisasi README dan panduan penggunaan.

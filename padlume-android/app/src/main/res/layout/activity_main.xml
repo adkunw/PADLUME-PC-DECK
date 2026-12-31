@@ -1,84 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#101B2D"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:background="#101B2D">
 
     <LinearLayout
-        android:id="@+id/connectionBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#192940"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="8dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/connectionBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PADLUME"
-            android:textColor="#03F1D8"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginBottom="8dp"
+            android:background="#192940"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
 
-        <EditText
-            android:id="@+id/etServerHost"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PADLUME"
+                android:textColor="#03F1D8"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etServerIp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="#101B2D"
+                android:digits="0123456789."
+                android:hint="192.168.1.10"
+                android:inputType="phone"
+                android:padding="6dp"
+                android:text="127.0.0.1"
+                android:textColor="#F4F7FB"
+                android:textColorHint="#9BAFC5"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etServerPort"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="#101B2D"
+                android:gravity="center"
+                android:hint="9527"
+                android:inputType="number"
+                android:padding="6dp"
+                android:text="9527"
+                android:textColor="#F4F7FB"
+                android:textColorHint="#9BAFC5"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnUsbPreset"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="#0C85FC"
+                android:paddingHorizontal="10dp"
+                android:text="USB"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnConnect"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="#03F1D8"
+                android:paddingHorizontal="12dp"
+                android:text="Connect"
+                android:textColor="#101B2D"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="82dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:gravity="end"
+                android:text="Offline"
+                android:textColor="#9BAFC5"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnUpdate"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="#451DEC"
+                android:paddingHorizontal="10dp"
+                android:text="Update"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnHideBar"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="6dp"
+                android:background="#2B3C54"
+                android:text="▲"
+                android:textColor="#F4F7FB"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <androidx.gridlayout.widget.GridLayout
+            android:id="@+id/deckGrid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#101B2D"
-            android:hint="192.168.1.10:9527"
-            android:inputType="textUri"
-            android:padding="6dp"
-            android:text="127.0.0.1:9527"
-            android:textColor="#F4F7FB"
-            android:textColorHint="#9BAFC5"
-            android:textSize="13sp" />
+            app:columnCount="6"
+            app:rowCount="4" />
 
-        <Button
-            android:id="@+id/btnUsbPreset"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:background="#0C85FC"
-            android:paddingHorizontal="10dp"
-            android:text="USB"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/btnConnect"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:background="#03F1D8"
-            android:paddingHorizontal="12dp"
-            android:text="Connect"
-            android:textColor="#101B2D"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="Offline"
-            android:textColor="#9BAFC5"
-            android:textSize="12sp" />
     </LinearLayout>
 
-    <androidx.gridlayout.widget.GridLayout
-        android:id="@+id/deckGrid"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        app:columnCount="6"
-        app:rowCount="4" />
+    <Button
+        android:id="@+id/btnShowBar"
+        android:layout_width="32dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="6dp"
+        android:background="#80192940"
+        android:text="▼"
+        android:textColor="#9BAFC5"
+        android:textSize="11sp"
+        android:visibility="gone" />
 
-</LinearLayout>
+</FrameLayout>
